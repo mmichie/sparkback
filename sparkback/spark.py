@@ -711,7 +711,7 @@ def get_args():
         --verbose (bool): Show verbose representation of the data.
     """
     parser = argparse.ArgumentParser(description="Process numbers")
-    parser.add_argument("numbers", metavar="N", type=float, nargs="+", help="series of data to plot")
+    parser.add_argument("numbers", metavar="N", type=float, nargs="+", help="series of finite numbers to plot")
     parser.add_argument(
         "--ticks",
         choices=STYLES.keys(),
@@ -736,6 +736,9 @@ def get_args():
     args = parser.parse_args()
     if args.stats and len(args.numbers) < 2:
         parser.error("--stats needs at least two numbers")
+    for index, number in enumerate(args.numbers, start=1):
+        if not math.isfinite(number):
+            parser.error(f"data point {index} must be finite")
     return args
 
 

@@ -63,6 +63,25 @@ def test_cli_stats_with_one_number_is_a_usage_error(monkeypatch, capsys):
     assert "--stats needs at least two numbers" in capsys.readouterr().err
 
 
+@pytest.mark.parametrize(
+    "args, position",
+    [
+        (["1", "nan", "3"], 2),
+        (["--ticks", "arrows", "1", "NaN", "3"], 2),
+        (["--ticks", "arrows", "--stats", "1", "inf"], 2),
+        (["--", "-inf", "1"], 1),
+        (["1", "2", "1e999"], 3),
+    ],
+)
+def test_cli_non_finite_numbers_are_usage_errors(monkeypatch, capsys, args, position):
+    with pytest.raises(SystemExit) as exit_info:
+        run_cli(monkeypatch, *args)
+    assert exit_info.value.code == 2
+    captured = capsys.readouterr()
+    assert not captured.out
+    assert f"data point {position} must be finite" in captured.err
+
+
 def test_cli_verbose_labels_each_point_once(monkeypatch, capsys):
     run_cli(monkeypatch, "--verbose", "1", "2", "3")
     assert capsys.readouterr().out == "Point 1: ▁\nPoint 2: ▅\nPoint 3: █\n"

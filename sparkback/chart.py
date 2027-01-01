@@ -522,7 +522,11 @@ def _truncate_middle(text: str, width: int) -> str:
         return text
     head = _fit(text, width // 2)
     tail = _fit(text[::-1], width - 1 - _width(head))[::-1]
-    return head + "…" + tail
+    # Fitting backwards can leave combining marks whose base did not fit.
+    start = 0
+    while start < len(tail) and _char_width(tail[start]) == 0:
+        start += 1
+    return head + "…" + tail[start:]
 
 
 def _fit(text: str, width: int) -> str:

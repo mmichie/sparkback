@@ -303,6 +303,13 @@ def test_truncate_middle_counts_wide_characters():
     assert shortened == "東…東京" and chart._width(shortened) == 7
 
 
+@pytest.mark.parametrize("marks", ["\u0301", "\u0327\u0301"])
+def test_truncate_middle_keeps_combining_marks_with_their_base(marks):
+    name = f"Distance Cafe{marks} (km)"
+    assert chart._truncate_middle(name, 12) == "Distan… (km)"
+    assert chart._truncate_middle(name, 13) == f"Distan…e{marks} (km)"
+
+
 def test_wide_names_stay_aligned_and_within_the_width():
     series = [
         flat("東京-db-primary", 50.0),
